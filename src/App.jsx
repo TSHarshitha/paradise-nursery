@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { plants } from './data/plants'
 import AboutUs from './components/AboutUs.jsx'
@@ -15,58 +15,33 @@ const currency = new Intl.NumberFormat('en-US', {
 function App() {
   const dispatch = useDispatch()
   const items = useSelector((state) => state.cart.items)
-  const [category, setCategory] = useState('All')
-  const [page, setPage] = useState('shop')
-
-  const categories = ['All', ...new Set(plants.map((plant) => plant.category))]
-  const visiblePlants = useMemo(
-    () => (category === 'All' ? plants : plants.filter((plant) => plant.category === category)),
-    [category],
-  )
+  const [page, setPage] = useState('landing')
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
     <div className="app">
-      <header className="navbar">
-        <button className="brand" onClick={() => setPage('shop')} aria-label="Paradise Nursery home">
-          <span className="brand-icon">🌿</span>
-          <span>Paradise Nursery</span>
-        </button>
-        <nav>
-          <button className={page === 'shop' ? 'active' : ''} onClick={() => setPage('shop')}>Plants</button>
-          <button className={page === 'about' ? 'active' : ''} onClick={() => setPage('about')}>About</button>
-          <button className="cart-link" onClick={() => setPage('cart')}>
-            <span>Cart</span>
-            <span className="cart-count">{itemCount}</span>
-          </button>
-</nav>
-      </header>
-
-      {page === 'shop' ? (
-        <main>
-          <section className="hero">
-            <div>
-              <p className="eyebrow">Bring nature home</p>
-              <h1>Grow a little<br />happiness.</h1>
-              <p className="hero-copy">Thoughtfully selected houseplants to make every corner feel more alive.</p>
-            </div>
-            <div className="hero-art" aria-hidden="true">
-              <span>🌿</span>
-            </div>
-          </section>
-
+      {page === 'landing' ? (
+        <main className="landing-page">
+          <div className="landing-content">
+            <p className="eyebrow">Your greener life starts here</p>
+            <h1>Welcome to Paradise Nursery</h1>
+            <p>Discover thoughtfully selected houseplants and bring a little paradise home.</p>
+            <button type="button" onClick={() => setPage('shop')}>Get Started</button>
+          </div>
+        </main>
+      ) : page === 'shop' ? (
+        <>
           <ProductList
-            categories={categories}
-            category={category}
-            setCategory={setCategory}
-            visiblePlants={visiblePlants}
+            plants={plants}
             items={items}
+            itemCount={itemCount}
             dispatch={dispatch}
             addItem={addItem}
             currency={currency}
+            setPage={setPage}
           />
-        </main>
+        </>
       ) : page === 'about' ? (
         <main>
           <AboutUs />
