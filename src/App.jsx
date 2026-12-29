@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { plants } from './data/plants'
-import { addItem, decrement, increment, removeItem } from './redux/CartSlice'
+import AboutUs from './components/AboutUs.jsx'
+import CartItem from './components/CartItem.jsx'
+import ProductList from './components/ProductList.jsx'
+import { addItem, decrement, increment, removeItem } from './redux/CartSlice.jsx'
 import './App.css'
 
 const currency = new Intl.NumberFormat('en-US', {
@@ -32,6 +35,7 @@ function App() {
         </button>
         <nav>
           <button className={page === 'shop' ? 'active' : ''} onClick={() => setPage('shop')}>Plants</button>
+          <button className={page === 'about' ? 'active' : ''} onClick={() => setPage('about')}>About</button>
           <button className="cart-link" onClick={() => setPage('cart')}>
             <span>Cart</span>
             <span className="cart-count">{itemCount}</span>
@@ -52,52 +56,20 @@ function App() {
             </div>
           </section>
 
-          <section className="catalog">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">Our collection</p>
-                <h2>Find your perfect plant</h2>
-              </div>
-              <p>{visiblePlants.length} plants</p>
-            </div>
-            <div className="filters" aria-label="Plant categories">
-              {categories.map((name) => (
-                <button
-                  key={name}
-                  className={category === name ? 'selected' : ''}
-                  onClick={() => setCategory(name)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-            <div className="product-grid">
-              {visiblePlants.map((plant) => {
-                const inCart = items.find((item) => item.id === plant.id)
-                return (
-                  <article className="product-card" key={plant.id}>
-                    <div className="product-image">
-                      <img src={plant.image} alt={plant.name} />
-                      <span>{plant.category}</span>
-                    </div>
-                    <div className="product-info">
-                      <h3>{plant.name}</h3>
-                      <p>{plant.description}</p>
-                      <div className="product-bottom">
-                        <strong>{currency.format(plant.price)}</strong>
-                        <button
-                          className={inCart ? 'added' : ''}
-                          onClick={() => dispatch(addItem(plant))}
-                        >
-                          {inCart ? `In cart (${inCart.quantity})` : 'Add to cart'}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          </section>
+          <ProductList
+            categories={categories}
+            category={category}
+            setCategory={setCategory}
+            visiblePlants={visiblePlants}
+            items={items}
+            dispatch={dispatch}
+            addItem={addItem}
+            currency={currency}
+          />
+        </main>
+      ) : page === 'about' ? (
+        <main>
+          <AboutUs />
         </main>
       ) : (
         <main className="cart-page">
@@ -117,23 +89,15 @@ function App() {
             <div className="cart-layout">
               <section className="cart-items">
                 {items.map((item) => (
-                  <article className="cart-item" key={item.id}>
-                    <img src={item.image} alt={item.name} />
-                    <div className="cart-item-details">
-                      <h3>{item.name}</h3>
-                      <p>{item.category}</p>
-                      <strong>{currency.format(item.price)}</strong>
-                    </div>
-                    <div className="quantity">
-                      <button onClick={() => dispatch(decrement(item.id))} aria-label={`Decrease ${item.name} quantity`}>−</button>
-                      <span>{item.quantity}</span>
-                      <button onClick={() => dispatch(increment(item.id))} aria-label={`Increase ${item.name} quantity`}>+</button>
-                    </div>
-                    <div className="line-total">
-                      <strong>{currency.format(item.price * item.quantity)}</strong>
-                      <button onClick={() => dispatch(removeItem(item.id))}>Remove</button>
-                    </div>
-                  </article>
+                  <CartItem
+                    key={item.id}
+                    item={item}
+                    dispatch={dispatch}
+                    decrement={decrement}
+                    increment={increment}
+                    removeItem={removeItem}
+                    currency={currency}
+                  />
                 ))}
               </section>
               <aside className="summary">
