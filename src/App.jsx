@@ -4,7 +4,7 @@ import { plants } from './data/plants'
 import AboutUs from './components/AboutUs.jsx'
 import CartItem from './components/CartItem.jsx'
 import ProductList from './components/ProductList.jsx'
-import { addItem, decrement, increment, removeItem } from './redux/CartSlice.jsx'
+import { addItem } from './redux/CartSlice.jsx'
 import './App.css'
 
 const currency = new Intl.NumberFormat('en-US', {
@@ -17,7 +17,6 @@ function App() {
   const items = useSelector((state) => state.cart.items)
   const [page, setPage] = useState('landing')
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
     <div className="app">
@@ -47,46 +46,7 @@ function App() {
           <AboutUs />
         </main>
       ) : (
-        <main className="cart-page">
-          <div className="cart-heading">
-            <p className="eyebrow">Your selections</p>
-            <h1>Shopping cart</h1>
-            <p>{itemCount} {itemCount === 1 ? 'item' : 'items'} in your cart</p>
-          </div>
-          {items.length === 0 ? (
-            <div className="empty-cart">
-              <span>🪴</span>
-              <h2>Your cart is waiting to grow</h2>
-              <p>Explore our collection and bring home a little greenery.</p>
-              <button onClick={() => setPage('shop')}>Browse plants</button>
-            </div>
-          ) : (
-            <div className="cart-layout">
-              <section className="cart-items">
-                {items.map((item) => (
-                  <CartItem
-                    key={item.id}
-                    item={item}
-                    dispatch={dispatch}
-                    decrement={decrement}
-                    increment={increment}
-                    removeItem={removeItem}
-                    currency={currency}
-                  />
-                ))}
-              </section>
-              <aside className="summary">
-                <h2>Order summary</h2>
-                <div><span>Subtotal</span><strong>{currency.format(subtotal)}</strong></div>
-                <div><span>Shipping</span><strong>Free</strong></div>
-                <hr />
-                <div className="total"><span>Total</span><strong>{currency.format(subtotal)}</strong></div>
-                <button onClick={() => window.alert('Thank you! Checkout is coming soon.')}>Checkout</button>
-                <button className="continue" onClick={() => setPage('shop')}>Continue shopping</button>
-              </aside>
-            </div>
-          )}
-        </main>
+        <CartItem onContinueShopping={() => setPage('shop')} />
       )}
       <footer>
         <p>Paradise Nursery · Plants for happier living</p>
